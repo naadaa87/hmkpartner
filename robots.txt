@@ -1,5 +1,29 @@
+# HMK홀딩스그룹 사업파트너 모집 — hmkpartner.com
+
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api
+
+# 네이버 검색로봇
+User-agent: Yeti
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+# 구글 검색로봇
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+User-agent: Googlebot-Image
+Allow: /
+
+# 다음 검색로봇
+User-agent: daum
+Allow: /
+Disallow: /admin
+Disallow: /api
+
 Sitemap: https://hmkpartner.com/sitemap.xml

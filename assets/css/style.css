@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════
    HMK홀딩스그룹 사업파트너 모집 랜딩페이지
-   build 20260903e
+   build 20260904b
    흰 배경 · 오렌지 포인트 · 큰 글자
    ═══════════════════════════════════════════════ */
 
@@ -193,6 +193,28 @@ h3{font-size:20px;font-weight:700;letter-spacing:-.022em}
 .floor h3{font-size:18.5px;margin-bottom:7px}
 .floor p{font-size:15.5px;color:var(--ink-2);line-height:1.68}
 .floors__list .callout{margin-top:20px;font-size:15.5px}
+
+/* ── 회사 · 브랜드 안내 ─────────────────────── */
+.brands{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:34px}
+.brandcard{
+  padding:26px 24px 24px;background:#fff;border:1px solid var(--line-soft);
+  border-radius:var(--r);box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+}
+.brandcard::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange);
+}
+.brandcard h3{font-size:19px;font-weight:700;letter-spacing:-.024em;margin-bottom:5px}
+.brandcard__pos{
+  font-size:13.5px;font-weight:700;color:var(--orange-deep);margin-bottom:12px;letter-spacing:.01em;
+}
+.brandcard p{font-size:15px;line-height:1.75;color:var(--ink-soft)}
+.brandcard strong{color:var(--ink);font-weight:700}
+.brands__note{
+  margin-top:26px;padding:18px 22px;background:var(--mist);border-radius:var(--r);
+  font-size:14.5px;line-height:1.8;color:var(--ink-soft);
+}
+.brands__note a{color:var(--orange-deep);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(231,109,39,.35)}
+.brands__note a:hover{border-bottom-color:var(--orange)}
 
 /* ── 02 사업노하우 ─────────────────────────── */
 .why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
@@ -523,6 +545,7 @@ h3{font-size:20px;font-weight:700;letter-spacing:-.022em}
   .chair__mark{width:56px;height:56px;font-size:13px}
   .chair__head h3{font-size:24px}
   .chair__quote p{font-size:17.5px}
+  .brands{grid-template-columns:1fr;gap:12px}
   .ways{grid-template-columns:repeat(2,1fr);gap:12px}
   .way{padding:22px 18px 20px}
   .way h3{font-size:17px}
