@@ -1,27 +1,21 @@
-# HMK홀딩스그룹 사업파트너 모집 — hmkpartner.com
-
+# HMK파트너
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api
 
-# 네이버 검색로봇
+# 검색엔진과 AI 검색
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Bingbot
 User-agent: Yeti
-Allow: /
-Disallow: /admin
-Disallow: /api
-
-# 구글 검색로봇
+User-agent: Daum
 User-agent: Googlebot
-Allow: /
-Disallow: /admin
-Disallow: /api
-
-User-agent: Googlebot-Image
-Allow: /
-
-# 다음 검색로봇
-User-agent: daum
+User-agent: Applebot
 Allow: /
 Disallow: /admin
 Disallow: /api

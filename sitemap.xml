@@ -1,23 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>https://hmkpartner.com/</loc>
-    <lastmod>2026-09-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <image:image>
-      <image:loc>https://hmkpartner.com/assets/img/building.jpg</image:loc>
-      <image:title>HMK홀딩스그룹 3in1 통합모델 조감도</image:title>
-      <image:caption>2층 오렌지 라이브커머스 · 1층 오렌지 창고마켓 · 지하 오렌지 공유창고</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://hmkpartner.com/assets/img/floors.jpg</image:loc>
-      <image:title>HMK홀딩스그룹 건물 층별 구성</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://hmkpartner.com/assets/img/office/lobby.jpg</image:loc>
-      <image:title>HMK홀딩스그룹 강남 신논현 본사 로비</image:title>
-    </image:image>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://hmkpartner.com/</loc><lastmod>2026-12-23</lastmod><priority>1.0</priority></url>
+  <url><loc>https://hmkpartner.com/guide</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hmkpartner.com/guide-business-partner</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hmkpartner.com/guide-faq</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hmkpartner.com/guide-warehouse-store</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
 </urlset>
