@@ -1,140 +1,94 @@
 <!DOCTYPE html>
+<!-- admin build 20261223a -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>사업파트너 신청 관리 · HMK홀딩스그룹</title>
+<title>HMK파트너 관리자</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/admin.css">
+<link rel="stylesheet" href="/admin/assets/admin.css?v=20261223a">
 </head>
 <body>
 
-<!-- ── 로그인 ── -->
-<div class="login" id="loginView">
-  <form class="login__box" id="loginForm">
-    <img class="login__logo" src="../assets/img/logo.png" alt="HMK홀딩스그룹" width="132" height="53">
-    <h1>사업파트너 신청 관리</h1>
-    <p class="login__sub">담당자 공용 계정으로 로그인하십시오.</p>
-    <label>
-      <span>아이디</span>
-      <input type="text" id="loginId" autocomplete="username" autocapitalize="off" spellcheck="false" required>
-    </label>
-    <label>
-      <span>비밀번호</span>
-      <input type="password" id="loginPw" autocomplete="current-password" required>
-    </label>
-    <button type="submit" class="btn btn--primary btn--block" id="loginBtn">로그인</button>
-    <p class="login__err" id="loginErr" role="alert"></p>
-  </form>
-</div>
+<!-- ── 로그인 · 가입 신청 ── -->
+<div class="gate" id="gate" hidden>
+  <div class="gate__box">
+    <img src="/assets/img/logo.png" alt="HMK홀딩스그룹" width="150" height="60">
 
-<!-- ── 대시보드 ── -->
-<div class="app" id="appView" hidden>
+    <form id="loginForm">
+      <h1>파트너 관리자 로그인</h1>
+      <label class="f"><span>아이디</span>
+        <input name="id" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label class="f"><span>비밀번호</span>
+        <input type="password" name="pw" autocomplete="current-password" required></label>
+      <p class="err" role="alert"></p>
+      <button class="btn btn--pri btn--block">로그인</button>
+      <p class="gate__alt">직원 계정이 없으신가요? <button type="button" class="lnk" data-gate="signup">가입 신청</button></p>
+      <p class="gate__hint">비밀번호를 잊으셨다면 관리자에게 임시 비밀번호를 요청해 주십시오.</p>
+    </form>
 
-  <header class="hd">
-    <div class="hd__in">
-      <div class="hd__brand">
-        <img src="../assets/img/logo.png" alt="HMK홀딩스그룹" width="112" height="45">
-        <span>사업파트너 신청 관리</span>
+    <form id="signupForm" hidden novalidate>
+      <h1>직원 계정 가입 신청</h1>
+      <p class="gate__sub">관리자가 승인하면 로그인할 수 있습니다.</p>
+      <div class="two">
+        <label class="f"><span>이름 <em>필수</em></span><input name="name" autocomplete="name" maxlength="30"></label>
+        <label class="f"><span>연락처 <em>필수</em></span><input name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></label>
+        <label class="f"><span>부서</span><input name="dept" maxlength="30"></label>
+        <label class="f"><span>직책</span><input name="title" maxlength="30"></label>
       </div>
-      <div class="hd__act">
-        <button type="button" class="btn btn--ghost btn--sm" id="reloadBtn">새로고침</button>
-        <button type="button" class="btn btn--ghost btn--sm" id="csvBtn">엑셀 내려받기</button>
-        <button type="button" class="btn btn--plain btn--sm" id="logoutBtn">로그아웃</button>
+      <label class="f"><span>이메일</span><input name="email" type="email" autocomplete="email" maxlength="80"></label>
+      <label class="f"><span>아이디 <em>필수</em></span>
+        <input name="login_id" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20">
+        <small>영문 소문자로 시작하는 4~20자</small></label>
+      <div class="two">
+        <label class="f"><span>비밀번호 <em>필수</em></span><input name="pw" type="password" autocomplete="new-password" maxlength="100"></label>
+        <label class="f"><span>비밀번호 확인 <em>필수</em></span><input name="pw2" type="password" autocomplete="new-password" maxlength="100"></label>
       </div>
+      <small class="note">영문과 숫자를 섞어 10자 이상</small>
+      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="chk"><input type="checkbox" name="consent">
+        <span>계정 관리를 위해 이름 · 연락처 · 이메일 · 부서 · 직책을 수집하고, 계정을 삭제할 때까지 보관하는 데 동의합니다. <em>필수</em></span></label>
+      <p class="err" role="alert"></p>
+      <button class="btn btn--pri btn--block">가입 신청</button>
+      <p class="gate__alt"><button type="button" class="lnk" data-gate="login">로그인으로 돌아가기</button></p>
+    </form>
+
+    <div id="signupDone" hidden>
+      <h1>가입 신청을 받았습니다</h1>
+      <p class="gate__sub">관리자가 승인하면 신청하신 아이디로 로그인하실 수 있습니다.</p>
+      <button type="button" class="btn btn--line btn--block" data-gate="login">로그인 화면으로</button>
     </div>
-  </header>
-
-  <main class="main">
-    <!-- 요약 -->
-    <section class="stats" aria-label="현황 요약">
-      <button type="button" class="stat is-on" data-quick="all">
-        <strong id="statAll">0</strong><span>전체</span>
-      </button>
-      <button type="button" class="stat" data-quick="todo">
-        <strong id="statTodo">0</strong><span>미처리</span>
-      </button>
-      <button type="button" class="stat" data-quick="today">
-        <strong id="statToday">0</strong><span>오늘</span>
-      </button>
-      <button type="button" class="stat" data-quick="week">
-        <strong id="statWeek">0</strong><span>최근 7일</span>
-      </button>
-    </section>
-
-    <!-- 검색 · 필터 -->
-    <section class="filters" aria-label="검색과 필터">
-      <input type="search" id="q" placeholder="이름 · 회사 · 연락처 · 내용 검색" autocomplete="off">
-      <select id="fField" aria-label="관심 분야">
-        <option value="">관심 분야 · 전체</option>
-      </select>
-      <select id="fStatus" aria-label="현재 상황">
-        <option value="">현재 상황 · 전체</option>
-      </select>
-      <select id="fHandled" aria-label="처리 상태">
-        <option value="">처리 상태 · 전체</option>
-        <option value="0">미처리</option>
-        <option value="1">처리 완료</option>
-      </select>
-      <button type="button" class="btn btn--plain btn--sm" id="resetBtn">초기화</button>
-    </section>
-
-    <p class="count" id="count">불러오는 중…</p>
-
-    <!-- 목록 -->
-    <section class="list" id="list" aria-label="신청 목록"></section>
-    <p class="empty" id="empty" hidden>조건에 맞는 신청이 없습니다.</p>
-  </main>
+  </div>
 </div>
 
-<!-- ── 상세 ── -->
-<div class="sheet" id="sheet" hidden>
-  <div class="sheet__bg" data-close></div>
-  <aside class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="dName">
-    <header class="sheet__hd">
-      <div>
-        <h2 id="dName">—</h2>
-        <p id="dSub">—</p>
-      </div>
-      <button type="button" class="sheet__x" data-close aria-label="닫기">&times;</button>
-    </header>
-
-    <div class="sheet__body">
-      <dl class="rows">
-        <div><dt>접수</dt><dd id="dDate">—</dd></div>
-        <div><dt>연락처</dt><dd id="dPhone">—</dd></div>
-        <div><dt>이메일</dt><dd id="dEmail">—</dd></div>
-        <div><dt>회사 · 상호</dt><dd id="dCompany">—</dd></div>
-        <div><dt>현재 상황</dt><dd id="dStatus">—</dd></div>
-        <div><dt>관심 분야</dt><dd id="dFields">—</dd></div>
-      </dl>
-
-      <h3>경력 · 사업 요약</h3>
-      <p class="summary" id="dSummary">—</p>
-
-      <h3>담당자 메모</h3>
-      <textarea id="dMemo" rows="6" placeholder="통화 내용, 다음 일정, 판단 등을 적어 두십시오."></textarea>
-
-      <label class="chk">
-        <input type="checkbox" id="dHandled">
-        <span>처리 완료로 표시</span>
-      </label>
-
-      <div class="sheet__act">
-        <button type="button" class="btn btn--primary" id="saveBtn">저장</button>
-        <a class="btn btn--ghost" id="callBtn" href="#">전화 걸기</a>
-        <a class="btn btn--ghost" id="mailBtn" href="#">메일 보내기</a>
-      </div>
-      <p class="saved" id="savedMsg" role="status"></p>
-
-      <button type="button" class="del" id="delBtn">이 신청 삭제</button>
+<!-- ── 관리자 ── -->
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <a class="side__logo" href="#home"><img src="/assets/img/logo.png" alt="HMK홀딩스그룹" width="130" height="52"></a>
+    <nav class="nav" id="nav" aria-label="관리자 메뉴">
+      <a href="#home">오늘</a>
+      <a href="#inquiries">신청 관리</a>
+      <a href="#meetings">미팅</a>
+      <a href="#kpi">KPI</a>
+      <a href="#members" data-min="3">회원 관리 <b class="badge" id="pendingBadge" hidden></b></a>
+      <a href="#logs" data-min="3">활동 기록</a>
+    </nav>
+    <div class="side__me">
+      <a href="#me"><strong id="meName"></strong><span id="meRole"></span></a>
+      <button type="button" class="lnk" id="logoutBtn">로그아웃</button>
     </div>
   </aside>
+  <main class="main" id="main" tabindex="-1"></main>
 </div>
 
-<script src="assets/admin.js"></script>
+<dialog class="sheet" id="sheet" aria-labelledby="shName"></dialog>
+<dialog class="modal" id="modal"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript>관리자 화면은 자바스크립트를 켜야 쓸 수 있습니다.</noscript>
+
+<script src="/admin/assets/admin.js?v=20261223a"></script>
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>
 </html>

@@ -161,6 +161,28 @@
     }, 1500);
   }
 
+  /* ── 유입 경로 · 방문 집계 ───────────────────
+     처음 들어온 경로를 창을 닫을 때까지 기억해 신청서에 함께 보냅니다.
+     방문 집계는 채널별 숫자만 더하며 개인정보를 보내지 않습니다. */
+  var visit = null;
+  try { visit = JSON.parse(sessionStorage.getItem('hmk_visit')); } catch (err) {}
+  if (!visit) {
+    var qs = new URLSearchParams(location.search);
+    visit = {
+      utm_source: qs.get('utm_source') || '', utm_medium: qs.get('utm_medium') || '',
+      utm_campaign: qs.get('utm_campaign') || '', ref: document.referrer || ''
+    };
+    try {
+      sessionStorage.setItem('hmk_visit', JSON.stringify(visit));
+      if (!navigator.webdriver) {
+        fetch('/api/visit', {
+          method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ utm_source: visit.utm_source, ref: visit.ref })
+        }).catch(function () {});
+      }
+    } catch (err) {}
+  }
+
   /* ── 신청 폼 ───────────────────────────── */
   var form = document.getElementById('partnerForm');
   if (!form) return;
@@ -188,7 +210,7 @@
       summary: (fd.get('summary') || '').trim(),
       consent: !!fd.get('consent'),
       website: (fd.get('website') || '').trim(),
-      source: document.referrer || '',
+      source: visit.ref || document.referrer || '',
       page: location.href,
       submitted_at: new Date().toISOString()
     };
@@ -243,7 +265,8 @@
       body: JSON.stringify({
         name: d.name, company: d.company, phone: d.phone, email: d.email,
         fields: d.fields, status: d.status, summary: d.summary,
-        source: d.source, page: d.page, website: d.website
+        source: d.source, page: d.page, website: d.website,
+        utm_source: visit.utm_source, utm_medium: visit.utm_medium, utm_campaign: visit.utm_campaign
       })
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);

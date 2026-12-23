@@ -1,39 +1,40 @@
-// POST /api/login — 관리자 로그인 (공용 아이디/비밀번호 1쌍)
-async function hmac(secret, msg) {
-  const key = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-  );
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
-  let bin = '';
-  new Uint8Array(sig).forEach(b => { bin += String.fromCharCode(b); });
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-}
+// POST /api/login — 최고관리자(ADMIN_ID · ADMIN_PW)와 승인된 직원 계정 로그인
+import { json, fail, str, readBody, ensureSchema, same, checkPassword, startSession,
+         ipKey, tooMany, countAttempt, logStmt, ownerUser, nowIso } from '../_lib/core.js';
 
 export async function onRequestPost({ request, env }) {
-  const json = (o, s) => new Response(JSON.stringify(o), {
-    status: s || 200, headers: { 'Content-Type': 'application/json; charset=utf-8' }
-  });
+  await ensureSchema(env);
+  const b = await readBody(request);
+  const id = str(b.id, 40), pw = typeof b.pw === 'string' ? b.pw.slice(0, 200) : '';
+  if (!id || !pw) fail('INVALID', 401);
 
-  let body;
-  try { body = await request.json(); } catch (e) { return json({ ok: false }, 400); }
+  const ip = await ipKey(request, env);
+  const kIp = 'login|' + ip, kId = 'login|' + ip + '|' + id.toLowerCase();
+  if (await tooMany(env, kId, 5, 15) || await tooMany(env, kIp, 20, 15)) fail('TOO_MANY', 429);
 
-  const id = String(body.id || '');
-  const pw = String(body.pw || '');
-  const ADMIN_ID = env.ADMIN_ID || '';
-  const ADMIN_PW = env.ADMIN_PW || '';
+  if (env.ADMIN_ID && env.ADMIN_PW && await same(id, env.ADMIN_ID) && await same(pw, env.ADMIN_PW)) {
+    const cookie = await startSession(env, 0);
+    await logStmt(env, ownerUser(), '로그인').run();
+    return json({ ok: true }, 200, { 'Set-Cookie': cookie });
+  }
 
-  if (!ADMIN_ID || !ADMIN_PW) return json({ ok: false, error: 'NOT_CONFIGURED' }, 500);
-  if (id !== ADMIN_ID || pw !== ADMIN_PW) return json({ ok: false, error: 'INVALID' }, 401);
-
-  const exp = Date.now() + 12 * 60 * 60 * 1000; // 12시간
-  const secret = env.AUTH_SECRET || (ADMIN_PW + '|hmk-partner');
-  const token = exp + '.' + await hmac(secret, String(exp));
-
-  return new Response(JSON.stringify({ ok: true }), {
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Set-Cookie': `hmk_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200`
+  const u = await env.DB.prepare('select id, name, pw_hash, status from admin_users where login_id = ?')
+    .bind(id.toLowerCase()).first();
+  const good = await checkPassword(pw, u && u.pw_hash);
+  if (!u || !good) {
+    await countAttempt(env, kIp, kId);
+    if (!env.ADMIN_ID || !env.ADMIN_PW) {
+      if (!await env.DB.prepare('select 1 as x from admin_users limit 1').first()) fail('NOT_CONFIGURED', 500);
     }
-  });
+    fail('INVALID', 401);
+  }
+  if (u.status === 'pending') fail('PENDING', 403);
+  if (u.status !== 'active') fail('SUSPENDED', 403);
+
+  const cookie = await startSession(env, u.id);
+  await env.DB.batch([
+    env.DB.prepare('update admin_users set last_login_at = ? where id = ?').bind(nowIso(), u.id),
+    logStmt(env, u, '로그인')
+  ]);
+  return json({ ok: true }, 200, { 'Set-Cookie': cookie });
 }

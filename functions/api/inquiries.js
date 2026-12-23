@@ -1,52 +1,41 @@
-// GET /api/inquiries — 신청 목록 조회 (로그인 필요)
-async function hmac(secret, msg) {
-  const key = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-  );
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
-  let bin = '';
-  new Uint8Array(sig).forEach(b => { bin += String.fromCharCode(b); });
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-}
-
-export async function isAuthed(request, env) {
-  const c = request.headers.get('Cookie') || '';
-  const m = c.match(/(?:^|;\s*)hmk_admin=([^;]*)/);
-  if (!m) return false;
-  const parts = decodeURIComponent(m[1]).split('.');
-  if (parts.length !== 2) return false;
-  const exp = Number(parts[0]);
-  if (!exp || exp < Date.now()) return false;
-  const secret = env.AUTH_SECRET || ((env.ADMIN_PW || '') + '|hmk-partner');
-  return (await hmac(secret, String(exp))) === parts[1];
-}
+// GET /api/inquiries — 신청 목록 · POST — 전화 · 소개로 들어온 문의 직접 등록
+import { json, fail, str, readBody, requireUser, channelOf, slug, maskPhone, maskEmail,
+         activityStmt, nowIso, isoOrNull } from '../_lib/core.js';
 
 export async function onRequestGet({ request, env }) {
-  const json = (o, s) => new Response(JSON.stringify(o), {
-    status: s || 200,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+  const user = await requireUser(request, env, 'viewer');
+  const { results } = await env.DB.prepare(
+    `select id, created_at, name, company, phone, email, fields, status, summary, source, page, memo,
+            stage, max_step, grade, partner_type, assignee_id, next_at, next_action, kind, channel,
+            utm_medium, utm_campaign, first_response_at, meeting_set_at, met_at, negotiated_at, contracted_at
+     from partner_inquiries order by created_at desc limit 5000`).all();
+  const hide = user.role === 'viewer';
+  const rows = results.map(r => {
+    try { r.fields = JSON.parse(r.fields || '[]'); } catch (e) { r.fields = []; }
+    if (!r.channel) r.channel = channelOf('', r.source, r.page); // 기능 추가 전에 들어온 신청
+    if (hide) { r.phone = maskPhone(r.phone); r.email = maskEmail(r.email); }
+    return r;
   });
+  return json({ ok: true, rows });
+}
 
-  if (!await isAuthed(request, env)) return json({ ok: false, error: 'UNAUTHORIZED' }, 401);
-  if (!env.DB) return json({ ok: false, error: 'DB_NOT_BOUND' }, 500);
-
-  try {
-    const { results } = await env.DB.prepare(
-      `select id, created_at, name, company, phone, email, fields, status,
-              summary, source, page, handled, memo
-       from partner_inquiries
-       order by datetime(created_at) desc
-       limit 2000`
-    ).all();
-
-    const rows = (results || []).map(r => {
-      let f = [];
-      try { f = JSON.parse(r.fields || '[]'); } catch (e) { f = []; }
-      return Object.assign({}, r, { fields: f, handled: !!r.handled });
-    });
-    return json({ ok: true, rows: rows });
-  } catch (e) {
-    return json({ ok: false, error: String(e && e.message || e) }, 500);
-  }
+export async function onRequestPost({ request, env }) {
+  const user = await requireUser(request, env, 'manager');
+  const b = await readBody(request);
+  const name = str(b.name, 40), phone = str(b.phone, 20), status = str(b.status, 40);
+  const fields = Array.isArray(b.fields) ? b.fields.map(x => str(x, 40)).filter(Boolean).slice(0, 20) : [];
+  if (!name) fail('NAME_REQUIRED');
+  if (phone.replace(/\D/g, '').length < 9) fail('PHONE_INVALID');
+  if (!fields.length) fail('FIELDS_REQUIRED');
+  if (!status) fail('STATUS_REQUIRED');
+  const at = isoOrNull(b.created_at) || nowIso();
+  if (new Date(at) > Date.now() + 864e5) fail('DATE_INVALID');
+  const res = await env.DB.prepare(
+    `insert into partner_inquiries (created_at, name, company, phone, email, fields, status, summary, kind, channel, assignee_id, updated_at)
+     values (?,?,?,?,?,?,?,?,'manual',?,?,?)`
+  ).bind(at, name, str(b.company, 60) || null, phone, str(b.email, 80) || null, JSON.stringify(fields), status,
+    str(b.summary, 1500) || null, slug(b.channel) || 'phone', user.id, nowIso()).run();
+  const id = res.meta.last_row_id;
+  await activityStmt(env, id, user, 'system', '문의를 직접 등록했습니다').run();
+  return json({ ok: true, id });
 }

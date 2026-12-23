@@ -8,6 +8,8 @@
 //
 // 위 변수가 없으면 이메일만 건너뛰고 접수는 정상 처리됩니다.
 
+import { ensureSchema, channelOf, slug } from '../_lib/core.js';
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -49,18 +51,29 @@ export async function onRequestPost(context) {
     source: s(d.source, 300) || null,
     page: s(d.page, 300) || null,
   };
+  const channel = channelOf(d.utm_source, d.source, d.page);
 
+  const base = [rec.createdAt, rec.name, rec.company, rec.phone, rec.email,
+    JSON.stringify(rec.fields), rec.status, rec.summary, rec.source, rec.page];
   try {
+    await ensureSchema(env);
     await env.DB.prepare(
       `insert into partner_inquiries
-       (created_at, name, company, phone, email, fields, status, summary, source, page)
-       values (?,?,?,?,?,?,?,?,?,?)`
-    ).bind(
-      rec.createdAt, rec.name, rec.company, rec.phone, rec.email,
-      JSON.stringify(rec.fields), rec.status, rec.summary, rec.source, rec.page
-    ).run();
+       (created_at, name, company, phone, email, fields, status, summary, source, page, channel, utm_medium, utm_campaign)
+       values (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+    ).bind(...base, channel, slug(d.utm_medium) || null, slug(d.utm_campaign) || null).run();
   } catch (e) {
-    return json({ ok: false, error: String(e && e.message || e) }, 500);
+    // 표 확장에 문제가 있어도 신청만은 반드시 저장되도록 기본 항목으로 한 번 더 시도
+    console.log('[접수] 기본 항목으로 재시도', String(e && e.message || e));
+    try {
+      await env.DB.prepare(
+        `insert into partner_inquiries
+         (created_at, name, company, phone, email, fields, status, summary, source, page)
+         values (?,?,?,?,?,?,?,?,?,?)`
+      ).bind(...base).run();
+    } catch (e2) {
+      return json({ ok: false, error: 'SAVE_FAILED' }, 500);
+    }
   }
 
   // 저장이 끝난 뒤 알림을 보냅니다.
